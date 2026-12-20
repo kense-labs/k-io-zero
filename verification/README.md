@@ -1,10 +1,10 @@
 # 有限域契约验证
 
-- 实现提交 `54932d5844e00d2c187d3172609f20abcc6cf52c`，工具 `k v0.8.5 (runtime 05df1a2ae2ee)`
+- 实现提交 `6776b3936b38ccc82d099b16a25ec7f9cfd2d496`，工具 `k v0.8.5 (runtime 05df1a2ae2ee)`
 - [端到端程序](../tests/e2e.k) 通过。验证范围为无拷贝借用租约管理器，在底层缓冲容量内分配互不重叠的半开区间租约，拒绝重叠、越界与空区间，支持释放后重借。
 - [独立判据及枚举](model.k) 生成 43 个观察值，期望为真的有 3 个，为假的有 40 个。
 - 输入边界为已有活动租约 [2,5) 下，枚举新借用区间起点 0..7 与终点 0..8（容量 8），核对重叠检测与活动计数不变式。
-- 契约文件 SHA-256 为 `205df5bd488b06108f54b763250635c6912aec44b68b0ad3043e1f5557df176c`。
+- 契约文件 SHA-256 为 `4cf0c1faa5ed6ed611a475a576756afe23a1ad9db186c21113cbde811dac48cf`。
 
 ## 结果
 
@@ -21,7 +21,7 @@ TLC 穷举前 N−1 和全部 N 个观察值。每个编号由 K 测试程序的
 
 ## 反例
 
-在临时副本把 `if core::overlaps(start, end_pos, pool.starts[i], pool.ends[i])` 改为 `if start == pool.starts[i]` 后，第 2 号观察值出现反例。预期 0，实际 1，后置条件 0。模型中反转 Observed 判断也触发 ContractHolds 违规。原始源码未被更改。
+在临时副本把 `if io_zero_core::overlaps(start, end_pos, pool.starts[i], pool.ends[i])` 改为 `if start == pool.starts[i]` 后，第 2 号观察值出现反例。预期 0，实际 1，后置条件 0。模型中反转 Observed 判断也触发 ContractHolds 违规。原始源码未被更改。
 
 ## 复核
 
