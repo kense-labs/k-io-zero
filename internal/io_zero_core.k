@@ -1,4 +1,4 @@
-namespace core;
+namespace io_zero_core;
 import std;
 
 fn overlaps(a0: i64, a1: i64, b0: i64, b1: i64) -> bool {

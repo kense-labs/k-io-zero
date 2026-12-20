@@ -1,6 +1,6 @@
 namespace io_zero;
 import std;
-import .internal.core;
+import .internal.io_zero_core;
 
 struct Lease {
     id:      i64 = -1,
@@ -30,12 +30,12 @@ fn lend_until(pool: ZeroPool&, start: i64, end_pos: i64, out: Lease&) -> i64 {
     }
     for i in 16 {
         if pool.active[i] {
-            if core::overlaps(start, end_pos, pool.starts[i], pool.ends[i]) {
+            if io_zero_core::overlaps(start, end_pos, pool.starts[i], pool.ends[i]) {
                 return 2;
             }
         }
     }
-    let slot = core::find_free_slot(pool.active);
+    let slot = io_zero_core::find_free_slot(pool.active);
     if slot < 0 { return 3; }
     pool.active[slot] = true;
     pool.starts[slot] = start;
