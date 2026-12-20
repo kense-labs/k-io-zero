@@ -1,0 +1,8 @@
+{
+  "scope": "无拷贝借用租约管理器，在底层缓冲容量内分配互不重叠的半开区间租约，拒绝重叠、越界与空区间，支持释放后重借。",
+  "domain": "已有活动租约 [2,5) 下，枚举新借用区间起点 0..7 与终点 0..8（容量 8），核对重叠检测与活动计数不变式。",
+  "mutant": [
+    "if core::overlaps(start, end_pos, pool.starts[i], pool.ends[i])",
+    "if start == pool.starts[i]"
+  ]
+}
