@@ -28,4 +28,16 @@ fn main() {
             k += 1;
         }
     }
+    var pool = io_zero::ZeroPool { capacity: 8, .. };
+    var l1 = io_zero::Lease { .. };
+    var l2 = io_zero::Lease { .. };
+    let r1 = io_zero::lend_until(pool, 1, 4, l1);
+    let r2 = io_zero::lend_until(pool, 5, 8, l2);
+    let ok1 = r1 == 0 && r2 == 0 && io_zero::is_leased(pool, 2, 3) && !io_zero::is_leased(pool, 4, 5)
+        && io_zero::leased_bytes(pool) == 6 && io_zero::free_bytes(pool) == 2
+        && io_zero::lease_slice("abcdefgh", l1) == "bcd";
+    let rel = io_zero::release_all(pool);
+    let ok2 = ok1 && rel == 2 && pool.active_count == 0 && io_zero::free_bytes(pool) == 8;
+    law(k, true, ok2, ok2);
+    k += 1;
 }

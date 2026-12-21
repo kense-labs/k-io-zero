@@ -2,6 +2,11 @@
 
 All notable changes to `k-io-zero` follow [SemVer 2.0.0](https://semver.org/) and the K ecosystem versioning policy.
 
+## [0.2.0] - 2026-12-21
+
+### Added
+- Added `is_leased`, `leased_bytes`, `free_bytes`, `lease_slice`, and `release_all` to `io_zero`.
+
 ## [0.1.3] - 2026-12-21
 
 ### Performance & Verification

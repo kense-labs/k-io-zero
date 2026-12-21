@@ -31,5 +31,11 @@ fn main() {
     }
     let rc_full = io_zero::lend_until(full_pool, 40, 42, lx);
     assert(rc_full == 3 && io_zero::zero_diagnostic(rc_full) == "lease table full");
+
+    // 05: is_leased, leased_bytes, free_bytes, lease_slice, release_all
+    assert(io_zero::is_leased(pool, 3, 5) && !io_zero::is_leased(pool, 0, 2));
+    assert(io_zero::leased_bytes(pool) == 10 && io_zero::free_bytes(pool) == 6);
+    assert(io_zero::lease_slice("0123456789abcdef", l3) == "2345");
+    assert(io_zero::release_all(pool) == 2 && pool.active_count == 0 && io_zero::leased_bytes(pool) == 0);
     print("E2E OK");
 }

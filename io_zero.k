@@ -28,14 +28,16 @@ inline fn lend_until(pool: ZeroPool&, start: i64, end_pos: i64, out: Lease&) -> 
     if pool.capacity < 1 || start < 0 || end_pos <= start || end_pos > pool.capacity {
         return 1;
     }
+    var slot: i64 = -1;
     for i in 16 {
-        if pool.active[(i) & 15] {
+        if pool.active[i] {
             if io_zero_core::overlaps(start, end_pos, pool.starts[i], pool.ends[i]) {
                 return 2;
             }
+        } else if slot < 0 {
+            slot = i;
         }
     }
-    let slot = io_zero_core::find_free_slot(pool.active);
     if slot < 0 { return 3; }
     pool.active[(slot) & 15] = true;
     pool.starts[(slot) & 15] = start;
@@ -55,4 +57,48 @@ inline fn release_lease(pool: ZeroPool&, lease: Lease&) -> i64 {
     pool.active_count -= 1;
     lease.id = -1;
     return 0;
+}
+
+inline fn is_leased(pool: const ZeroPool&, start: i64, end_pos: i64) -> bool {
+    if start < 0 || end_pos <= start { return false; }
+    for i in 16 {
+        if pool.active[i] && io_zero_core::overlaps(start, end_pos, pool.starts[i], pool.ends[i]) {
+            return true;
+        }
+    }
+    return false;
+}
+
+inline fn leased_bytes(pool: const ZeroPool&) -> i64 {
+    var total: i64 = 0;
+    for i in 16 {
+        if pool.active[i] {
+            total += pool.ends[i] - pool.starts[i];
+        }
+    }
+    return total;
+}
+
+inline fn free_bytes(pool: const ZeroPool&) -> i64 {
+    if pool.capacity < 0 { return 0; }
+    let used = leased_bytes(pool);
+    return if used < pool.capacity { pool.capacity - used } else { 0 };
+}
+
+inline fn lease_slice(buf: const u8[:], lease: Lease) -> const u8[:] {
+    if lease.id < 0 || lease.start < 0 || lease.end_pos < lease.start || lease.end_pos > buf.len {
+        return "";
+    }
+    return buf[lease.start..lease.end_pos];
+}
+
+inline fn release_all(pool: ZeroPool&) -> i64 {
+    let n = pool.active_count;
+    for i in 16 {
+        pool.active[i] = false;
+        pool.starts[i] = 0;
+        pool.ends[i] = 0;
+    }
+    pool.active_count = 0;
+    return n;
 }

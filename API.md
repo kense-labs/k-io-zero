@@ -3,8 +3,14 @@
 建议导入名为 `io_zero`。以下为讨论用伪签名，未承诺 K ABI。
 
 ```text
-lend_until(input, options) -> Result
-zero_diagnostic(error) -> Diagnostic
+lend_until(pool&, start, end_pos, out&) -> i64
+release_lease(pool&, lease&) -> i64
+release_all(pool&) -> i64
+is_leased(pool&, start, end_pos) -> bool
+leased_bytes(pool&) -> i64
+free_bytes(pool&) -> i64
+lease_slice(buf, lease) -> const u8[:]
+zero_diagnostic(rc) -> const u8[:]
 ```
 
 | 契约 | 含义 |
