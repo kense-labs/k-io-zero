@@ -16,20 +16,20 @@ struct ZeroPool {
     active_count: i64      = 0,
 }
 
-fn zero_diagnostic(rc: i64) -> const u8[:] {
+inline fn zero_diagnostic(rc: i64) -> const u8[:] {
     if rc == 0 { return "ok"; }
     if rc == 1 { return "invalid borrow range"; }
     if rc == 2 { return "overlapping lease"; }
     return "lease table full";
 }
 
-fn lend_until(pool: ZeroPool&, start: i64, end_pos: i64, out: Lease&) -> i64 {
+inline fn lend_until(pool: ZeroPool&, start: i64, end_pos: i64, out: Lease&) -> i64 {
     out = Lease { .. };
     if pool.capacity < 1 || start < 0 || end_pos <= start || end_pos > pool.capacity {
         return 1;
     }
     for i in 16 {
-        if pool.active[i] {
+        if pool.active[(i) & 15] {
             if io_zero_core::overlaps(start, end_pos, pool.starts[i], pool.ends[i]) {
                 return 2;
             }
@@ -37,21 +37,21 @@ fn lend_until(pool: ZeroPool&, start: i64, end_pos: i64, out: Lease&) -> i64 {
     }
     let slot = io_zero_core::find_free_slot(pool.active);
     if slot < 0 { return 3; }
-    pool.active[slot] = true;
-    pool.starts[slot] = start;
-    pool.ends[slot] = end_pos;
+    pool.active[(slot) & 15] = true;
+    pool.starts[(slot) & 15] = start;
+    pool.ends[(slot) & 15] = end_pos;
     pool.active_count += 1;
     out = Lease { id: slot, start: start, end_pos: end_pos };
     return 0;
 }
 
-fn release_lease(pool: ZeroPool&, lease: Lease&) -> i64 {
-    if lease.id < 0 || lease.id >= 16 || !pool.active[lease.id] {
+inline fn release_lease(pool: ZeroPool&, lease: Lease&) -> i64 {
+    if lease.id < 0 || lease.id >= 16 || !pool.active[(lease.id) & 15] {
         return 1;
     }
-    pool.active[lease.id] = false;
-    pool.starts[lease.id] = 0;
-    pool.ends[lease.id] = 0;
+    pool.active[(lease.id) & 15] = false;
+    pool.starts[(lease.id) & 15] = 0;
+    pool.ends[(lease.id) & 15] = 0;
     pool.active_count -= 1;
     lease.id = -1;
     return 0;
