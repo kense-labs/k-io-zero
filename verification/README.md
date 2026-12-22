@@ -1,19 +1,19 @@
 # 有限域契约验证
 
-- 实现提交 `db6424dc8caba09928ca481c31c32ad162959fbd`，工具 `k v0.8.5 (runtime 05df1a2ae2ee)`
+- 实现提交 `a2b459bd3ec196aaff163013ddc7410d5e4b0cbb`，工具 `k v0.8.5 (runtime 05df1a2ae2ee)`
 - [端到端程序](../tests/e2e.k) 通过。验证范围为无拷贝借用租约管理器，在底层缓冲容量内分配互不重叠的半开区间租约，拒绝重叠、越界与空区间，支持释放后重借。
-- [独立判据及枚举](model.k) 生成 43 个观察值，期望为真的有 3 个，为假的有 40 个。
+- [独立判据及枚举](model.k) 生成 44 个观察值，期望为真的有 4 个，为假的有 40 个。
 - 输入边界为已有活动租约 [2,5) 下，枚举新借用区间起点 0..7 与终点 0..8（容量 8），核对重叠检测与活动计数不变式。
-- 契约文件 SHA-256 为 `4cf0c1faa5ed6ed611a475a576756afe23a1ad9db186c21113cbde811dac48cf`。
+- 契约文件 SHA-256 为 `d198e211dcc109d920d1658e9b93918455a4ec705ed3044b4035165d00892fe4`。
 
 ## 结果
 
 ```text
-states: 85 generated, 43 distinct, 0 left on queue, depth 2
-actions (times enabled): Done=42 Evaluate=42
-VERDICT: PASS
 states: 87 generated, 44 distinct, 0 left on queue, depth 2
 actions (times enabled): Done=43 Evaluate=43
+VERDICT: PASS
+states: 89 generated, 45 distinct, 0 left on queue, depth 2
+actions (times enabled): Done=44 Evaluate=44
 VERDICT: PASS
 ```
 
