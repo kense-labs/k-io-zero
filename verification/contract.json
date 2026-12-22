@@ -4,5 +4,12 @@
   "mutant": [
     "if io_zero_core::overlaps(start, end_pos, pool.starts[i], pool.ends[i])",
     "if start == pool.starts[i]"
-  ]
+  ],
+  "verifiedBounds": {
+    "full": 44,
+    "prefix": 43,
+    "previousFull": 43,
+    "previousSource": "db6424dc8caba09928ca481c31c32ad162959fbd",
+    "preservedRowsSha256": "0b5e40017cecf7e4314366592cf0641faacd512ca501ae929bcf3b7f4a23912d"
+  }
 }
